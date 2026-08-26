@@ -1,3 +1,4 @@
+![License](https://img.shields.io/github/license/SCiO-systems/landusetool-backend)
 # SCiO LUP4LDN
 
 The LUP4LDN project.
