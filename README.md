@@ -1,7 +1,7 @@
 ![License](https://img.shields.io/github/license/SCiO-systems/landusetool-backend)
-# SCiO LUP4LDN
+# LUP4LDN Backend
 
-The LUP4LDN project.
+Backend API for LUP4LDN — Land Use Planning for Land Degradation Neutrality. Winner, GEO-LDN International Technology Innovation Competition (2021).
 
 ## REQUIREMENTS
 
