@@ -1,101 +1,221 @@
-![License](https://img.shields.io/github/license/SCiO-systems/landusetool-backend)
-# LUP4LDN Backend
+<div align="center">
 
-Backend API for LUP4LDN — Land Use Planning for Land Degradation Neutrality. Winner, GEO-LDN International Technology Innovation Competition (2021).
+# LUP4LDN — Backend API
 
-## REQUIREMENTS
+**Land Use Planning for Land Degradation Neutrality**
 
-The project requires **[PHP 7.4/8.0](https://www.php.net/manual/en/install.php)** as well as **[Composer](https://getcomposer.org/doc/00-intro.md#installation-linux-unix-macos)** to be installed.
+Winner · GEO-LDN International Technology Innovation Competition (2021)
 
-## INSTALL THE DEPENDENCIES
+[![License: GPL v3](https://img.shields.io/github/license/SCiO-systems/landusetool-backend)](./LICENSE)
+[![PHP](https://img.shields.io/badge/php-7.4%20%7C%208.0-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-Sail-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/docs/sail)
 
-    cd scio-lup4ldn-backend && composer install
+[Live app](https://app.landusetool.org) · [Project site](https://www.landusetool.org)
 
-## BUILD THE CUSTOM DOCKER IMAGE
+</div>
 
-    export WWWUSER=${WWWUSER:-$UID}
-    export WWWGROUP=${WWWGROUP:-$(id -g)}
-    cd docker
-    docker build -t sail-8.0/app . --build-arg WWWGROUP=$WWWGROUP --platform linux/amd64
+---
 
-**NOTE**: The custom docker image includes the scheduler for running Laravel scheduled tasks.
-**NOTE**: The custom docker image includes the workers for running Laravel jobs using the listen
-command so that they always get updated to use the latest code changes.
-**NOTE**: The custom docker image is only meant to be used in development environments.
+## About
 
-## CONFIGURE
+This repository contains the **backend API** of LUP4LDN — the service layer that
+powers the dashboard. It handles the projects, data, computations and file storage
+behind the participatory land use planning workflow for Land Degradation Neutrality
+(LDN).
 
-    cp .env.example .env
+It is a **Laravel** application, run in development through
+[Laravel Sail](https://laravel.com/docs/sail), and is consumed by the
+[LUP4LDN frontend dashboard](https://app.landusetool.org).
 
-## RUN THE BACKEND
+> **Looking for the user-facing guide?** End users should start with the LUP4LDN
+> User Guide rather than this repository, which is aimed at developers.
 
-    ./vendor/bin/sail up -d
+## Tech stack
 
-## STOP THE BACKEND
+- **PHP** 7.4 / 8.0
+- **Laravel** (via Laravel Sail)
+- **Composer** for dependency management
+- **Docker** for the development environment
+- **Redis** (optional) for queues and caching
 
-    ./vendor/bin/sail down
+---
 
-## GENERATE A KEY AND A JWT SECRET
+## Requirements
 
-    ./vendor/bin/sail artisan key:generate
-    ./vendor/bin/sail jwt:secret
+The project requires:
 
-## RUN THE MIGRATIONS
+- **[PHP 7.4 / 8.0](https://www.php.net/manual/en/install.php)**
+- **[Composer](https://getcomposer.org/doc/00-intro.md#installation-linux-unix-macos)**
+
+## Getting started
+
+### 1. Install the dependencies
+
+```bash
+cd scio-lup4ldn-backend && composer install
+```
+
+### 2. Build the custom Docker image
+
+```bash
+export WWWUSER=${WWWUSER:-$UID}
+export WWWGROUP=${WWWGROUP:-$(id -g)}
+cd docker
+docker build -t sail-8.0/app . --build-arg WWWGROUP=$WWWGROUP --platform linux/amd64
+```
+
+> **Notes on the custom image**
+> - It includes the **scheduler** for running Laravel scheduled tasks.
+> - It includes the **workers** for running Laravel jobs using the `listen`
+>   command, so they always pick up the latest code changes.
+> - It is intended for **development environments only**.
+
+### 3. Configure
+
+```bash
+cp .env.example .env
+```
+
+### 4. Run the backend
+
+```bash
+./vendor/bin/sail up -d
+```
+
+To stop it:
+
+```bash
+./vendor/bin/sail down
+```
+
+### 5. Generate a key and a JWT secret
+
+```bash
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail jwt:secret
+```
+
+### 6. Run the migrations
 
 To destroy the existing database and start fresh:
 
-    ./vendor/bin/sail artisan migrate:fresh
+```bash
+./vendor/bin/sail artisan migrate:fresh
+```
 
-## SEED THE DATABASE
+### 7. Seed the database
 
 To seed the database with test data:
 
-    ./vendor/bin/sail artisan db:seed
+```bash
+./vendor/bin/sail artisan db:seed
+```
 
-**NOTE**: In order to be able to seed the data, you need to modify your **.env** file and set your application environment to the following `APP_ENV=local` or `APP_ENV=development`.
+> **Note.** To seed the data, set your application environment in `.env` to
+> `APP_ENV=local` or `APP_ENV=development`.
 
-### LINK THE STORAGE FOR FILES
+---
 
-To link the storage for files:
+## Configuration reference
 
-    ./vendor/bin/sail artisan storage:link
+### Link the storage for files
 
-**NOTE**: The storage for files should be linked in order for the backend to be able to serve files publicly.
+```bash
+./vendor/bin/sail artisan storage:link
+```
 
-### CHANGE THE QUEUE DRIVER TO REDIS
+> **Note.** The file storage must be linked for the backend to serve files
+> publicly.
 
-To change the queue driver to redis, add the following settings:
+### Change the queue driver to Redis
 
-    QUEUE_CONNECTION=redis
-    REDIS_HOST=redis
+Add the following settings:
 
-### SET THE CACHE CONFIGURATION
+```dotenv
+QUEUE_CONNECTION=redis
+REDIS_HOST=redis
+```
 
-To set the cache configuration you need to change the following settings:
+### Set the cache configuration
 
-    CACHE_TTL_SECONDS=3600
+```dotenv
+CACHE_TTL_SECONDS=3600
+```
 
-The default cache TTL of all the values is 1hr. The max cache recommended TTL is 12hr.
+The default cache TTL for all values is **1 hour**. The maximum recommended TTL is
+**12 hours**.
 
-### EXTERNAL SERVICE CONFIGURATION
+### External service configuration
 
-To set the configuration for the third-party services (like SCiO or other):
+To configure third-party services (such as SCiO or others):
 
-    SCIO_SERVICES_BASE_API_URL=
-    SCIO_SERVICES_CLIENT_ID=
-    SCIO_SERVICES_SECRET=
-    SCIO_CACHE_TOKEN_KEY=scio_token
+```dotenv
+SCIO_SERVICES_BASE_API_URL=
+SCIO_SERVICES_CLIENT_ID=
+SCIO_SERVICES_SECRET=
+SCIO_CACHE_TOKEN_KEY=scio_token
+```
 
-## RUN TESTS
+---
 
-To execute the test suites run:
+## Testing
 
-    php artisan test
+Run the test suites:
 
-## AUTOCOMPLETION
+```bash
+php artisan test
+```
 
-If you add a dependency, `_ide_helper.php` will be auto-regenerated. If you change a model definition please run:
+## Autocompletion
 
-    php artisan ide-helper:models
+If you add a dependency, `_ide_helper.php` is regenerated automatically. If you
+change a model definition, run:
+
+```bash
+php artisan ide-helper:models
+```
 
 and type `no` to update the model autocompletion file (`_ide_helper_models.php`).
+
+---
+
+## Contributing
+
+Contributions are welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+before opening an issue or a pull request.
+
+## Security
+
+To report a vulnerability, please follow the process in
+[`SECURITY.md`](./SECURITY.md) rather than opening a public issue.
+
+## Support
+
+For help using the tool, contact SCiO at **info@scio.systems**.
+
+---
+
+## License
+
+The source code in this repository is licensed under the **GNU General Public
+License v3.0 (GPL-3.0)** — see [`LICENSE`](./LICENSE) for the full text.
+
+This licence covers the **software code only**.
+
+## Name and logo
+
+**"LUP4LDN"™ and the LUP4LDN logo are trademarks of SCiO P.C.** and are **not**
+licensed under the GPL. If you fork or redistribute a modified version, you must
+give it a **different name** and must **not** use the LUP4LDN name or logo, so that
+users can always tell the original, SCiO-maintained LUP4LDN apart from independent
+derivatives.
+
+See [`TRADEMARK.md`](./TRADEMARK.md) for the full name and logo policy.
+
+---
+
+<div align="center">
+
+Developed and maintained by **[SCiO P.C.](https://scio.systems)**, Athens, Greece
+
+</div>
